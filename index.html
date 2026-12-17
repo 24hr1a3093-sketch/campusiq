@@ -1,0 +1,420 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusIQ | Smart Student Hub</title>
+<style>
+:root {
+  --bg:#0b1020;
+  --panel:#131b30;
+  --panel2:#19243b;
+  --text:#f4f6ff;
+  --muted:#9aa7c2;
+  --purple:#8b7cff;
+  --cyan:#43d9d2;
+  --border:#26334e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#0e1629;border-right:1px solid var(--border);padding:25px 17px;position:fixed;inset:0 auto 0 0;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;padding:5px 10px 30px}
+.logo{background:linear-gradient(135deg,#8b7cff,#43d9d2);color:#091326;border-radius:12px;width:38px;height:38px;display:grid;place-items:center;font-weight:900}
+.nav-label{font-size:10px;color:#657491;letter-spacing:2px;padding:10px}
+.nav button{width:100%;border:0;background:transparent;color:var(--muted);padding:13px 12px;text-align:left;border-radius:10px;margin:3px 0}
+.nav button:hover,.nav button.active{background:#202b48;color:white}
+.nav button.active{box-shadow:inset 3px 0 var(--purple)}
+.sidebar-bottom{position:absolute;bottom:22px;left:22px;right:22px;color:var(--muted);font-size:12px;line-height:1.6}
+.main{margin-left:245px;width:calc(100% - 245px);padding:30px 4%;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}
+.topbar h2{margin:0;font-size:23px}
+.topbar p{color:var(--muted);margin:6px 0 0;font-size:13px}
+.profile{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);padding:8px 13px;border-radius:30px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#8b7cff,#43d9d2);display:grid;place-items:center;color:#10152a;font-weight:bold}
+.page{display:none}
+.page.active{display:block}
+.hero{background:linear-gradient(115deg,#29265d,#192d4b 65%,#17434c);border:1px solid #41446e;border-radius:20px;padding:30px;margin-bottom:23px;position:relative;overflow:hidden}
+.hero:after{content:"✦";position:absolute;right:8%;top:4px;font-size:125px;color:#ffffff12}
+.eyebrow{color:#bcb5ff;font-size:11px;letter-spacing:2px;font-weight:bold}
+.hero h1{font-size:clamp(25px,4vw,36px);margin:13px 0 8px}
+.hero p{color:#c4cce0;max-width:530px;line-height:1.6;font-size:14px}
+.btn{border:0;border-radius:9px;padding:11px 16px;background:var(--purple);color:white;font-weight:700}
+.btn:hover{filter:brightness(1.12)}
+.btn.secondary{background:#263451;color:#e3e9ff;border:1px solid #3a4a6b}
+.btn.small{padding:7px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:23px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:19px}
+.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.stat-icon{font-size:19px}
+.stat-value{font-size:28px;font-weight:800;margin:13px 0 5px}
+.stat-foot{font-size:11px;color:var(--cyan)}
+.columns{display:grid;grid-template-columns:1.35fr 1fr;gap:17px;margin-bottom:20px}
+.card h3{font-size:15px;margin:0 0 17px}
+.card-sub{font-size:12px;color:var(--muted);margin-top:-10px;margin-bottom:17px}
+.activity{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border);gap:10px}
+.activity:last-child{border:0}
+.activity strong{font-size:13px}
+.activity small{display:block;color:var(--muted);margin-top:5px}
+.pill{font-size:10px;padding:6px 9px;border-radius:20px;background:#253253;color:#c9c3ff}
+.progress{height:7px;background:#26334e;border-radius:10px;overflow:hidden;margin:10px 0}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--cyan));border-radius:10px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.quick button{background:var(--panel2);border:1px solid var(--border);color:white;padding:17px 10px;border-radius:12px;text-align:left}
+.quick button:hover{border-color:var(--purple)}
+.quick b{display:block;margin-top:10px;font-size:12px}
+.quick span{font-size:21px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 0 20px}
+.section-title h1{font-size:25px;margin:0}
+.muted{color:var(--muted);font-size:13px}
+.form-row{display:flex;gap:9px;margin:12px 0}
+.field{background:#0e172b;color:white;border:1px solid #34425e;padding:12px;border-radius:9px;width:100%;min-width:0}
+textarea.field{min-height:100px;resize:vertical}
+.item-list{margin-top:14px}
+.empty{color:var(--muted);font-size:13px;padding:18px 0}
+.note-card,.task-card{background:var(--panel2);padding:15px;border:1px solid var(--border);border-radius:11px;margin:10px 0}
+.note-card h4{margin:0 0 7px}
+.note-card p{color:#bdc7dc;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note-actions{display:flex;gap:7px;justify-content:flex-end}
+.task-card{display:flex;align-items:center;gap:10px}
+.task-card span{flex:1;font-size:13px}
+.task-card.done span{text-decoration:line-through;color:var(--muted)}
+.timer{text-align:center;padding:35px 10px}
+.timer-number{font-size:76px;font-weight:800;letter-spacing:2px;margin:20px 0}
+.timer-controls{display:flex;justify-content:center;gap:10px}
+.quiz-option{display:block;width:100%;text-align:left;background:#1a2741;color:white;border:1px solid #354361;border-radius:10px;padding:13px;margin:9px 0}
+.quiz-option:hover{border-color:var(--purple)}
+.quiz-option:disabled{cursor:default}
+.feedback{padding:12px;border-radius:9px;margin-top:12px;font-size:13px}
+.chart{height:180px;display:flex;align-items:end;justify-content:space-around;gap:12px;padding:20px 5px 0}
+.bar-wrap{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:8px;flex:1}
+.bar{width:min(35px,70%);background:linear-gradient(180deg,var(--cyan),var(--purple));border-radius:7px 7px 2px 2px;min-height:3px}
+.bar-wrap small{color:var(--muted);font-size:10px}
+.mobile-menu{display:none}
+footer{text-align:center;color:#687794;font-size:11px;padding:28px 0}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}
+@media(max-width:650px){
+.sidebar{width:100%;height:auto;inset:0 0 auto;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;border-right:0;border-bottom:1px solid var(--border)}
+.brand{padding:0;font-size:17px}.logo{width:32px;height:32px}
+.nav{display:flex;overflow-x:auto;gap:4px}.nav-label,.sidebar-bottom{display:none}
+.nav button{white-space:nowrap;width:auto;padding:9px;font-size:11px}
+.main{margin:0;width:100%;padding:80px 15px 20px}
+.topbar{margin-bottom:18px}.topbar h2{font-size:19px}
+.profile .profile-name{display:none}
+.hero{padding:23px 19px}.stats{gap:9px}.card{padding:14px}
+.stat-value{font-size:23px}.quick{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">C</div> CampusIQ</div>
+  <div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav">
+      <button class="active" data-page="dashboard">⌂ Overview</button>
+      <button data-page="notes">▤ My Notes</button>
+      <button data-page="quiz">✧ Quiz Center</button>
+      <button data-page="planner">▦ Study Planner</button>
+      <button data-page="focus">◷ Focus Room</button>
+      <button data-page="analytics">▥ Analytics</button>
+    </nav>
+  </div>
+  <div class="sidebar-bottom">CampusIQ · Student Edition<br>Learn smarter, every day.</div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div><h2 id="pageHeading">Overview</h2><p id="todayDate"></p></div>
+    <div class="profile"><div class="avatar">S</div><span class="profile-name">Student Workspace</span></div>
+  </div>
+
+  <section class="page active" id="dashboard">
+    <div class="hero">
+      <div class="eyebrow">YOUR PERSONAL LEARNING SPACE</div>
+      <h1>Study smarter. Achieve more.</h1>
+      <p>Welcome to CampusIQ. Organize your learning, test your knowledge and build consistent study habits — all in one place.</p>
+      <button class="btn" onclick="showPage('planner')">Plan my day →</button>
+    </div>
+    <div class="stats">
+      <div class="card"><div class="stat-top">Saved notes <span class="stat-icon">▤</span></div><div class="stat-value" id="noteCount">0</div><div class="stat-foot">Your knowledge library</div></div>
+      <div class="card"><div class="stat-top">Tasks completed <span class="stat-icon">✓</span></div><div class="stat-value" id="taskCount">0</div><div class="stat-foot">Keep moving forward</div></div>
+      <div class="card"><div class="stat-top">Quiz attempts <span class="stat-icon">✧</span></div><div class="stat-value" id="quizCount">0</div><div class="stat-foot">Practice makes progress</div></div>
+      <div class="card"><div class="stat-top">Focus minutes <span class="stat-icon">◷</span></div><div class="stat-value" id="focusCount">0</div><div class="stat-foot">Time invested in learning</div></div>
+    </div>
+    <div class="columns">
+      <div class="card">
+        <h3>Quick actions</h3>
+        <div class="quick">
+          <button onclick="showPage('notes')"><span>📚</span><b>Write notes</b></button>
+          <button onclick="showPage('quiz')"><span>🧠</span><b>Take a quiz</b></button>
+          <button onclick="showPage('planner')"><span>🗓️</span><b>Add a task</b></button>
+          <button onclick="showPage('focus')"><span>⏱️</span><b>Focus session</b></button>
+          <button onclick="showPage('analytics')"><span>📊</span><b>View progress</b></button>
+          <button onclick="showPage('notes')"><span>✍️</span><b>Review notes</b></button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Your study checklist</h3>
+        <p class="card-sub">A little progress every day adds up.</p>
+        <div class="activity"><div><strong>Save a useful note</strong><small>Build your knowledge library</small></div><span class="pill">Notes</span></div>
+        <div class="activity"><div><strong>Complete a quiz</strong><small>Check what you understand</small></div><span class="pill">Practice</span></div>
+        <div class="activity"><div><strong>Plan your next session</strong><small>Stay organized</small></div><span class="pill">Plan</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="notes">
+    <div class="section-title"><div><h1>My Notes</h1><p class="muted">Keep your study material organized.</p></div></div>
+    <div class="card">
+      <h3>Create a note</h3>
+      <input class="field" id="noteTitle" placeholder="Note title or subject">
+      <textarea class="field" id="noteBody" placeholder="Write your notes here..."></textarea>
+      <div class="form-row"><button class="btn" onclick="addNote()">Save note</button><input class="field" id="noteSearch" placeholder="Search notes..." oninput="renderNotes()"></div>
+    </div>
+    <div class="item-list" id="notesList"></div>
+  </section>
+
+  <section class="page" id="quiz">
+    <div class="section-title"><div><h1>Quiz Center</h1><p class="muted">Test your knowledge with a quick practice quiz.</p></div></div>
+    <div class="card">
+      <div class="eyebrow">GENERAL COMPUTER SCIENCE</div>
+      <h3 id="question">Ready to test yourself?</h3>
+      <p class="muted" id="questionNumber">Five questions · Instant feedback</p>
+      <div id="options"></div>
+      <div id="quizFeedback"></div>
+      <button class="btn" id="startQuiz" onclick="startQuiz()">Start quiz</button>
+      <button class="btn secondary" id="nextQuestion" onclick="nextQuestion()" style="display:none">Next question →</button>
+    </div>
+    <div class="card" style="margin-top:15px"><h3>Your quiz history</h3><p class="muted" id="quizHistory">No attempts yet. Start your first quiz!</p></div>
+  </section>
+
+  <section class="page" id="planner">
+    <div class="section-title"><div><h1>Study Planner</h1><p class="muted">Turn your goals into manageable tasks.</p></div></div>
+    <div class="card">
+      <h3>Add a study task</h3>
+      <div class="form-row"><input class="field" id="taskInput" placeholder="e.g. Revise Machine Learning"><input class="field" id="taskDate" type="date"></div>
+      <button class="btn" onclick="addTask()">Add task +</button>
+    </div>
+    <div class="card" style="margin-top:15px"><h3>My tasks</h3><div id="tasksList"></div></div>
+  </section>
+
+  <section class="page" id="focus">
+    <div class="section-title"><div><h1>Focus Room</h1><p class="muted">One task. One session. Full concentration.</p></div></div>
+    <div class="card timer">
+      <div class="eyebrow">POMODORO FOCUS SESSION</div>
+      <div class="timer-number" id="timerDisplay">25:00</div>
+      <p class="muted" id="timerStatus">Ready when you are. Put distractions away.</p>
+      <div class="timer-controls">
+        <button class="btn" id="timerStart" onclick="toggleTimer()">Start focus</button>
+        <button class="btn secondary" onclick="resetTimer()">Reset</button>
+      </div>
+      <div style="margin-top:20px"><button class="btn secondary small" onclick="setTimer(25)">25 min</button> <button class="btn secondary small" onclick="setTimer(15)">15 min</button> <button class="btn secondary small" onclick="setTimer(5)">5 min</button></div>
+    </div>
+  </section>
+
+  <section class="page" id="analytics">
+    <div class="section-title"><div><h1>Learning Analytics</h1><p class="muted">Understand your progress using your activity.</p></div></div>
+    <div class="stats">
+      <div class="card"><div class="stat-top">Notes created</div><div class="stat-value" id="aNotes">0</div></div>
+      <div class="card"><div class="stat-top">Tasks completed</div><div class="stat-value" id="aTasks">0</div></div>
+      <div class="card"><div class="stat-top">Quiz attempts</div><div class="stat-value" id="aQuizzes">0</div></div>
+      <div class="card"><div class="stat-top">Focus minutes</div><div class="stat-value" id="aFocus">0</div></div>
+    </div>
+    <div class="card"><h3>Quiz performance</h3><p class="muted">Your recent quiz scores</p><div class="chart" id="scoreChart"></div></div>
+    <div class="card" style="margin-top:15px"><h3>Learning insight</h3><p class="muted" id="insight">Start using CampusIQ to discover your study habits and progress.</p></div>
+  </section>
+
+  <footer>CampusIQ · Built for curious minds · Your data stays in this browser</footer>
+</main>
+</div>
+
+<script>
+const store={
+ get(key, fallback){try{return JSON.parse(localStorage.getItem("campusiq_"+key))??fallback}catch(e){return fallback}},
+ set(key,value){localStorage.setItem("campusiq_"+key,JSON.stringify(value))}
+};
+let notes=store.get("notes",[]);
+let tasks=store.get("tasks",[]);
+let scores=store.get("scores",[]);
+let focusMinutes=store.get("focus",0);
+const titles={dashboard:"Overview",notes:"My Notes",quiz:"Quiz Center",planner:"Study Planner",focus:"Focus Room",analytics:"Analytics"};
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ document.getElementById("pageHeading").textContent=titles[id];
+ if(id==="analytics")renderAnalytics();
+ if(id==="notes")renderNotes();
+ if(id==="planner")renderTasks();
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.getElementById("todayDate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+
+function updateStats(){
+ document.getElementById("noteCount").textContent=notes.length;
+ document.getElementById("taskCount").textContent=tasks.filter(t=>t.done).length;
+ document.getElementById("quizCount").textContent=scores.length;
+ document.getElementById("focusCount").textContent=focusMinutes;
+}
+function addNote(){
+ const title=document.getElementById("noteTitle").value.trim();
+ const body=document.getElementById("noteBody").value.trim();
+ if(!title||!body){alert("Please enter a title and note.");return}
+ notes.unshift({id:Date.now(),title,body});
+ store.set("notes",notes);
+ document.getElementById("noteTitle").value="";
+ document.getElementById("noteBody").value="";
+ renderNotes();updateStats();
+}
+function renderNotes(){
+ const list=document.getElementById("notesList");
+ const search=(document.getElementById("noteSearch")?.value||"").toLowerCase();
+ const filtered=notes.filter(n=>(n.title+" "+n.body).toLowerCase().includes(search));
+ list.innerHTML=filtered.length?"":"<p class='empty'>No notes found. Create your first note above.</p>";
+ filtered.forEach(n=>{
+  const el=document.createElement("div");el.className="note-card";
+  const h=document.createElement("h4");h.textContent=n.title;
+  const p=document.createElement("p");p.textContent=n.body;
+  const actions=document.createElement("div");actions.className="note-actions";
+  const del=document.createElement("button");del.className="btn secondary small";del.textContent="Delete";del.onclick=()=>{notes=notes.filter(x=>x.id!==n.id);store.set("notes",notes);renderNotes();updateStats()};
+  actions.appendChild(del);el.append(h,p,actions);list.appendChild(el);
+ });
+}
+function addTask(){
+ const input=document.getElementById("taskInput");
+ const date=document.getElementById("taskDate");
+ if(!input.value.trim()){alert("Enter a task first.");return}
+ tasks.push({id:Date.now(),text:input.value.trim(),date:date.value,done:false});
+ store.set("tasks",tasks);input.value="";renderTasks();updateStats();
+}
+function renderTasks(){
+ const list=document.getElementById("tasksList");
+ list.innerHTML=tasks.length?"":"<p class='empty'>No tasks yet. Add your first study task.</p>";
+ tasks.forEach(t=>{
+  const el=document.createElement("div");el.className="task-card"+(t.done?" done":"");
+  const check=document.createElement("input");check.type="checkbox";check.checked=t.done;
+  check.onchange=()=>{t.done=check.checked;store.set("tasks",tasks);renderTasks();updateStats()};
+  const label=document.createElement("span");label.textContent=t.text+(t.date?" · "+t.date:"");
+  const del=document.createElement("button");del.className="btn secondary small";del.textContent="×";
+  del.onclick=()=>{tasks=tasks.filter(x=>x.id!==t.id);store.set("tasks",tasks);renderTasks();updateStats()};
+  el.append(check,label,del);list.appendChild(el);
+ });
+}
+
+const questions=[
+ {q:"Which language is commonly used for Data Science?",a:["HTML","Python","CSS","XML"],correct:1,why:"Python has popular libraries such as NumPy, pandas and scikit-learn."},
+ {q:"What does SQL stand for?",a:["Structured Query Language","Simple Question List","System Quality Logic","Standard Quick Link"],correct:0,why:"SQL is used to manage and query relational databases."},
+ {q:"Which algorithm is used for classification?",a:["Linear regression","K-Means only","Decision tree","PCA only"],correct:2,why:"Decision trees can be used for classification and regression."},
+ {q:"What is the purpose of a test dataset?",a:["Train the model","Evaluate model performance","Store passwords","Clean the database"],correct:1,why:"Test data estimates how well a model performs on unseen examples."},
+ {q:"What does API stand for?",a:["Application Programming Interface","Applied Program Internet","Automatic Python Input","Advanced Process Integration"],correct:0,why:"An API defines how software components communicate."}
+];
+let qIndex=0,correctAnswers=0,answered=false;
+function startQuiz(){
+ qIndex=0;correctAnswers=0;answered=false;
+ document.getElementById("startQuiz").style.display="none";
+ document.getElementById("quizFeedback").textContent="";
+ showQuestion();
+}
+function showQuestion(){
+ const q=questions[qIndex];
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("questionNumber").textContent="Question "+(qIndex+1)+" of "+questions.length;
+ const options=document.getElementById("options");options.innerHTML="";
+ q.a.forEach((a,i)=>{
+  const b=document.createElement("button");b.className="quiz-option";b.textContent=String.fromCharCode(65+i)+". "+a;
+  b.onclick=()=>answer(i);options.appendChild(b);
+ });
+ document.getElementById("nextQuestion").style.display="none";
+ document.getElementById("quizFeedback").textContent="";
+}
+function answer(i){
+ if(answered)return;answered=true;
+ const q=questions[qIndex],good=i===q.correct;
+ if(good)correctAnswers++;
+ document.querySelectorAll(".quiz-option").forEach(b=>b.disabled=true);
+ const feedback=document.getElementById("quizFeedback");
+ feedback.className="feedback";feedback.style.background=good?"#153b37":"#482b36";
+ feedback.textContent=(good?"Correct! ":"Not quite. ")+q.why;
+ const next=document.getElementById("nextQuestion");
+ next.textContent=qIndex===questions.length-1?"Finish quiz":"Next question →";
+ next.style.display="inline-block";
+}
+function nextQuestion(){
+ if(qIndex<questions.length-1){qIndex++;answered=false;showQuestion()}
+ else{
+  scores.push({score:correctAnswers,total:questions.length,date:new Date().toLocaleDateString()});
+  store.set("scores",scores);
+  document.getElementById("question").textContent="Quiz completed!";
+  document.getElementById("questionNumber").textContent="Your result";
+  document.getElementById("options").innerHTML="";
+  document.getElementById("quizFeedback").textContent="You scored "+correctAnswers+" out of "+questions.length+". "+(correctAnswers>=4?"Excellent work!": "Keep practising. You can improve!");
+  document.getElementById("nextQuestion").style.display="none";
+  document.getElementById("startQuiz").style.display="inline-block";
+  document.getElementById("startQuiz").textContent="Try again";
+  document.getElementById("quizHistory").textContent=scores.length+" quiz attempt(s). Latest score: "+correctAnswers+"/"+questions.length;
+  updateStats();
+ }
+}
+
+let duration=25*60,remaining=duration,interval=null;
+function displayTimer(){
+ const m=Math.floor(remaining/60),s=remaining%60;
+ document.getElementById("timerDisplay").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function setTimer(minutes){
+ if(interval)clearInterval(interval);interval=null;
+ duration=minutes*60;remaining=duration;
+ document.getElementById("timerStart").textContent="Start focus";
+ document.getElementById("timerStatus").textContent="Ready when you are. Put distractions away.";
+ displayTimer();
+}
+function toggleTimer(){
+ const button=document.getElementById("timerStart");
+ if(interval){clearInterval(interval);interval=null;button.textContent="Resume";return}
+ button.textContent="Pause";document.getElementById("timerStatus").textContent="Focus time. You've got this!";
+ interval=setInterval(()=>{
+  remaining--;displayTimer();
+  if(remaining<=0){
+   clearInterval(interval);interval=null;
+   focusMinutes+=Math.round(duration/60);store.set("focus",focusMinutes);
+   document.getElementById("timerStatus").textContent="Session complete! Take a short break.";
+   button.textContent="Start again";updateStats();
+  }
+ },1000);
+}
+function resetTimer(){
+ if(interval)clearInterval(interval);interval=null;remaining=duration;displayTimer();
+ document.getElementById("timerStart").textContent="Start focus";
+ document.getElementById("timerStatus").textContent="Timer reset. Ready when you are.";
+}
+function renderAnalytics(){
+ document.getElementById("aNotes").textContent=notes.length;
+ document.getElementById("aTasks").textContent=tasks.filter(t=>t.done).length;
+ document.getElementById("aQuizzes").textContent=scores.length;
+ document.getElementById("aFocus").textContent=focusMinutes;
+ const chart=document.getElementById("scoreChart");chart.innerHTML="";
+ const recent=scores.slice(-7);
+ if(!recent.length){chart.innerHTML="<p class='empty'>Complete a quiz to see your scores here.</p>"}
+ recent.forEach((s,i)=>{
+  const wrap=document.createElement("div");wrap.className="bar-wrap";
+  const bar=document.createElement("div");bar.className="bar";bar.style.height=(s.score/s.total*100)+"%";bar.title=s.score+"/"+s.total;
+  const label=document.createElement("small");label.textContent="Quiz "+(i+1);
+  wrap.append(bar,label);chart.appendChild(wrap);
+ });
+ const done=tasks.filter(t=>t.done).length;
+ let insight="Start by saving notes, completing a quiz and planning your next study session.";
+ if(scores.length)insight="Your average quiz score is "+Math.round(scores.reduce((a,s)=>a+s.score/s.total,0)/scores.length*100)+"%. Review questions you missed and try another quiz.";
+ if(tasks.length)insight+=" You have completed "+done+" of "+tasks.length+" planned tasks.";
+ document.getElementById("insight").textContent=insight;
+}
+renderNotes();renderTasks();updateStats();
+if(scores.length)document.getElementById("quizHistory").textContent=scores.length+" quiz attempt(s). Latest score: "+scores[scores.length-1].score+"/"+scores[scores.length-1].total;
+displayTimer();
+</script>
+</body>
+</html>
